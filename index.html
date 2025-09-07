@@ -1,0 +1,198 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gragas - League of Legends Character</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Gragas: The Rabble Rouser</h1>
+        <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_0.jpg" alt="Gragas Splash Art" class="header-img" onerror="this.src='https://via.placeholder.com/350x200?text=Gragas+Original'">
+    </header>
+
+    <section id="lore">
+        <h2>Lore</h2>
+        <p>Gragas is a massive, rowdy brewmaster on a quest for the perfect pint of ale, hailing from parts unknown and currently searching for rare ingredients in the Freljord. He is often intoxicated and impulsive, legendary for starting brawls that end in all-night parties and widespread property damage. One night, after draining all kegs, Gragas decided to brew an ale that would truly get him drunk, leading him to the Freljord for pure arctic water. While lost in a blizzard, he found a flawless shard of ice (True Ice) in a howling abyss, which imbued his lager with incredible properties. He stumbled into a negotiation between two tribes, causing a brawl, but ultimately bonding them over his brew. Gragas is enormous, with fair skin, orange hair, a large braided beard, and wears a tattered loincloth while carrying a massive wooden barrel. He has Iceborn Physiology, Master Brewer skills, and Superhuman Strength. Loosely allied with the Avarosan.</p>
+    </section>
+
+    <section id="abilities">
+        <h2>Abilities</h2>
+        <div class="ability">
+            <h3>Passive: Happy Hour</h3>
+            <img src="https://ddragon.leagueoflegends.com/cdn/14.23.1/img/passive/GragasPassive.png" alt="Happy Hour Icon" onerror="this.src='https://via.placeholder.com/80x80?text=Happy+Hour'">
+            <p>Periodically, after casting an ability, Gragas heals himself for 5.5% of his maximum health. In Arena, this heal is reduced to 3.5% maximum health, and the cooldown is 4 seconds. Cooldown: 12/10/8/6 seconds.</p>
+        </div>
+        <div class="ability">
+            <h3>Q: Barrel Roll</h3>
+            <img src="https://ddragon.leagueoflegends.com/cdn/14.23.1/img/spell/GragasQ.png" alt="Barrel Roll Icon" onerror="this.src='https://via.placeholder.com/80x80?text=Barrel+Roll'">
+            <p>Gragas rolls a cask to the target location, which ferments over 2 seconds. Recast to detonate, dealing 80-360 (+120% AP) magic damage and slowing by 40-90%. Cost: 60-80 mana. Cooldown: 6-10 seconds.</p>
+        </div>
+        <div class="ability">
+            <h3>W: Drunken Rage</h3>
+            <img src="https://ddragon.leagueoflegends.com/cdn/14.23.1/img/spell/GragasW.png" alt="Drunken Rage Icon" onerror="this.src='https://via.placeholder.com/80x80?text=Drunken+Rage'">
+            <p>Gragas channels for 0.75 seconds, gaining 10-18% (+4% per 100 AP) damage reduction for 2.5 seconds. Empowers next attack for bonus magic damage: 20-140 (+70% AP +7% target max health). Cost: 30 mana. Cooldown: 8 seconds.</p>
+        </div>
+        <div class="ability">
+            <h3>E: Body Slam</h3>
+            <img src="https://ddragon.leagueoflegends.com/cdn/14.23.1/img/spell/GragasE.png" alt="Body Slam Icon" onerror="this.src='https://via.placeholder.com/80x80?text=Body+Slam'">
+            <p>Gragas charges, dealing 80-260 (+60% AP) magic damage, knocking back and stunning for 1 second. Cooldown reduced by 40% on hit. Cost: 50 mana. Cooldown: 16-12 seconds.</p>
+        </div>
+        <div class="ability">
+            <h3>R: Explosive Cask</h3>
+            <img src="https://ddragon.leagueoflegends.com/cdn/14.23.1/img/spell/GragasR.png" alt="Explosive Cask Icon" onerror="this.src='https://via.placeholder.com/80x80?text=Explosive+Cask'">
+            <p>Gragas hurls a cask, dealing 200-400 (+80% AP) magic damage and knocking enemies back 900 units. Cost: 100 mana. Cooldown: 120-80 seconds.</p>
+        </div>
+    </section>
+
+    <section id="stats">
+        <h2>Base Stats</h2>
+        <table>
+            <tr><th>Stat</th><th>Base Value</th><th>Growth</th></tr>
+            <tr><td>Health</td><td>670</td><td>+109</td></tr>
+            <tr><td>Armor</td><td>38</td><td>+5</td></tr>
+            <tr><td>Magic Resistance</td><td>32</td><td>+2.05</td></tr>
+            <tr><td>Attack Damage</td><td>64</td><td>Not specified</td></tr>
+            <tr><td>Attack Speed</td><td>0.625</td><td>Not specified</td></tr>
+            <tr><td>Movement Speed</td><td>330</td><td>-</td></tr>
+            <tr><td>Health Regeneration</td><td>5.5</td><td>+0.5</td></tr>
+            <tr><td>Mana</td><td>400</td><td>Not specified</td></tr>
+        </table>
+    </section>
+
+    <section id="skins">
+        <h2>Skins</h2>
+        <div class="skin-gallery">
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_0.jpg" alt="Original Gragas" onerror="this.src='https://via.placeholder.com/200x200?text=Original+Gragas'">
+                <p>Original Gragas - 790 RP</p>
+            </div>
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_1.jpg" alt="Scuba Gragas" onerror="this.src='https://via.placeholder.com/200x200?text=Scuba+Gragas'">
+                <p>Scuba Gragas - 975 RP (Legacy)</p>
+            </div>
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_2.jpg" alt="Hillbilly Gragas" onerror="this.src='https://via.placeholder.com/200x200?text=Hillbilly+Gragas'">
+                <p>Hillbilly Gragas - 520 RP</p>
+            </div>
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_3.jpg" alt="Santa Gragas" onerror="this.src='https://via.placeholder.com/200x200?text=Santa+Gragas'">
+                <p>Santa Gragas - 975 RP (Legacy)</p>
+            </div>
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_4.jpg" alt="Gragas, Esq." onerror="this.src='https://via.placeholder.com/200x200?text=Gragas+Esq'">
+                <p>Gragas, Esq. - 975 RP</p>
+            </div>
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_5.jpg" alt="Vandal Gragas" onerror="this.src='https://via.placeholder.com/200x200?text=Vandal+Gragas'">
+                <p>Vandal Gragas - 975 RP (Legacy)</p>
+            </div>
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_6.jpg" alt="Oktoberfest Gragas" onerror="this.src='https://via.placeholder.com/200x200?text=Oktoberfest+Gragas'">
+                <p>Oktoberfest Gragas - 975 RP</p>
+            </div>
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_7.jpg" alt="Superfan Gragas" onerror="this.src='https://via.placeholder.com/200x200?text=Superfan+Gragas'">
+                <p>Superfan Gragas - 975 RP</p>
+            </div>
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_8.jpg" alt="Fnatic Gragas" onerror="this.src='https://via.placeholder.com/200x200?text=Fnatic+Gragas'">
+                <p>Fnatic Gragas - 750 RP</p>
+            </div>
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_9.jpg" alt="Gragas Caskbreaker" onerror="this.src='https://via.placeholder.com/200x200?text=Caskbreaker+Gragas'">
+                <p>Gragas Caskbreaker - 975 RP</p>
+            </div>
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_10.jpg" alt="Arctic Ops Gragas" onerror="this.src='https://via.placeholder.com/200x200?text=Arctic+Ops+Gragas'">
+                <p>Arctic Ops Gragas - 1350 RP</p>
+            </div>
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_11.jpg" alt="Warden Gragas" onerror="this.src='https://via.placeholder.com/200x200?text=Warden+Gragas'">
+                <p>Warden Gragas - 750 RP</p>
+            </div>
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_14.jpg" alt="Space Groove Gragas" onerror="this.src='https://via.placeholder.com/200x200?text=Space+Groove+Gragas'">
+                <p>Space Groove Gragas - 1350 RP</p>
+            </div>
+            <div class="skin">
+                <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_23.jpg" alt="High Noon Gragas" onerror="this.src='https://via.placeholder.com/200x200?text=High+Noon+Gragas'">
+                <p>High Noon Gragas - 1350 RP</p>
+            </div>
+            <div class="skin">
+                <img src="https://via.placeholder.com/200x200?text=Music+Fan+Gragas" alt="Music Fan Gragas" onerror="this.src='https://via.placeholder.com/200x200?text=Music+Fan+Gragas'">
+                <p>Music Fan Gragas - 1350 RP (Newest)</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="quotes">
+        <h2>Quotes</h2>
+        <ul>
+            <li>"Last call!"</li>
+            <li>"Have a drink!"</li>
+            <li>"Yah!"</li>
+            <li>"Dodge this!"</li>
+            <li>"Happy hour incoming!"</li>
+            <li>"Fight time!"</li>
+            <li>"Time to roll out the barrel!"</li>
+            <li>"The only time I have a drinking problem is when I spill it!"</li>
+            <li>"Now this'll put hair on your chest!"</li>
+            <li>"I'll drink you under the table, scrub!"</li>
+        </ul>
+    </section>
+
+    <section id="trivia">
+        <h2>Trivia</h2>
+        <ul>
+            <li>Gragas' quote "The only time I have a drinking problem is when I spill it!" may reference the movie Airplane!</li>
+            <li>Gragas shares quotes with other champions in certain contexts.</li>
+            <li>He is one of the Iceborn, able to wield True Ice.</li>
+            <li>Featured in the short story "A Well-Earned Tip".</li>
+            <li>His brew is famous across the Freljord.</li>
+        </ul>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
